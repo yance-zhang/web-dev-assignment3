@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { Suspense } from "react";
 import Link from "next/link";
+import { connection } from "next/server";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -64,7 +66,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </div>
           </div>
           <div className="footer-bottom">
-            <span>© {new Date().getFullYear()} REEL & REVERIE</span>
+            <Suspense fallback={<span>© REEL & REVERIE</span>}>
+              <CurrentYear />
+            </Suspense>
             <span>MADE FOR PEOPLE WHO LOVE FILM</span>
             <a href="#movies">BACK TO TOP ↑</a>
           </div>
@@ -72,4 +76,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </body>
     </html>
   );
+}
+
+async function CurrentYear() {
+  await connection();
+  return <span>© {new Date().getFullYear()} REEL & REVERIE</span>;
 }
