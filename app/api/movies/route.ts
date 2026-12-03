@@ -6,7 +6,9 @@ export const GET = async () => {
   if (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }
-  return Response.json(data);
+  return Response.json(
+    data.map((m) => ({ ...m, releaseYear: m.release_year })),
+  );
 };
 
 export const POST = async (request: Request) => {
@@ -30,5 +32,8 @@ export const POST = async (request: Request) => {
     return Response.json({ error: error.message }, { status: 500 });
   }
 
-  return Response.json(data, { status: 201 });
+  return Response.json(
+    { ...data, releaseYear: data.release_year },
+    { status: 201 },
+  );
 };

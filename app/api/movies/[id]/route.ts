@@ -19,7 +19,7 @@ export const PATCH = async (request: Request, { params }: RouteProps) => {
 
   const { data, error } = await supabase
     .from("movie")
-    .update(result.data)
+    .update({ ...result.data, release_year: result.data.releaseYear })
     .eq("id", id)
     .select();
 
@@ -31,7 +31,7 @@ export const PATCH = async (request: Request, { params }: RouteProps) => {
     return Response.json({ error: "No movie with that id." }, { status: 404 });
   }
 
-  return Response.json(data[0]);
+  return Response.json({ ...data[0], releaseYear: data[0].release_year });
 };
 
 export const DELETE = async (request: Request, { params }: RouteProps) => {
