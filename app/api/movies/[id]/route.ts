@@ -6,20 +6,30 @@ interface RouteProps {
 }
 
 export const PATCH = async (request: Request, { params }: RouteProps) => {
-  const body = await request.json();
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ error: "Invalid JSON body." }, { status: 400 });
+  }
+
   const result = movieSchema.safeParse(body);
   const { id } = await params;
 
   if (!result.success) {
     return Response.json(
-      { error: result.error.issues[0].message },
+      { error: result.error.issues[0]?.message ?? "Invalid request payload." },
       { status: 400 },
     );
   }
 
+  const { releaseYear, ...restData } = result.data;
+  const updatePayload =
+    releaseYear !== undefined ? { ...restData, release_year: releaseYear } : restData;
+
   const { data, error } = await supabase
     .from("movie")
-    .update({ ...result.data, release_year: result.data.releaseYear })
+    .update(updatePayload)
     .eq("id", id)
     .select();
 
@@ -27,15 +37,16 @@ export const PATCH = async (request: Request, { params }: RouteProps) => {
     return Response.json({ error: error.message }, { status: 500 });
   }
 
-  if (data.length === 0) {
+  if (!data || data.length === 0) {
     return Response.json({ error: "No movie with that id." }, { status: 404 });
   }
 
   return Response.json({ ...data[0], releaseYear: data[0].release_year });
 };
 
-export const DELETE = async (request: Request, { params }: RouteProps) => {
+export const DELETE = async (_request: Request, { params }: RouteProps) => {
   const { id } = await params;
+
   const { data, error } = await supabase
     .from("movie")
     .delete()
@@ -46,7 +57,7 @@ export const DELETE = async (request: Request, { params }: RouteProps) => {
     return Response.json({ error: error.message }, { status: 500 });
   }
 
-  if (data.length === 0) {
+  if (!data || data.length === 0) {
     return Response.json({ error: "No movie with that id." }, { status: 404 });
   }
 
